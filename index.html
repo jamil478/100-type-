@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        :root {
+            --primary: #00f2fe;
+            --bg: #050505;
+        }
+
+        body {
+            margin: 0; background: var(--bg);
+            height: 100vh; display: flex; justify-content: center;
+            align-items: center; overflow: hidden;
+            font-family: 'Inter', sans-serif; color: white;
+        }
+
+        .container {
+            position: relative; width: 400px; height: 400px;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        /* জেনারেটিভ লিকুইড শেপ */
+        #generative-blob {
+            position: absolute;
+            width: 300px; height: 300px;
+            background: linear-gradient(45deg, var(--primary), #7000ff);
+            filter: blur(40px);
+            opacity: 0.6;
+            transition: 1s cubic-bezier(0.2, 1, 0.3, 1);
+            z-index: 1;
+        }
+
+        .ui-content {
+            position: relative; z-index: 10;
+            text-align: center; backdrop-filter: blur(10px);
+            padding: 30px; border-radius: 40px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        input[type="range"] {
+            width: 100%; margin-top: 20px; accent-color: var(--primary);
+        }
+
+        .status-val { font-size: 3rem; font-weight: 800; margin: 10px 0; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="generative-blob"></div>
+        
+        <div class="ui-content">
+            <p style="text-transform: uppercase; letter-spacing: 3px; font-size: 10px;">Neural Output</p>
+            <div class="status-val" id="val-display">50%</div>
+            <p style="opacity: 0.5; font-size: 12px;">Adaptive UI Scale</p>
+            <input type="range" id="data-slider" min="0" max="100" value="50">
+        </div>
+    </div>
+
+    <script>
+        const slider = document.getElementById('data-slider');
+        const blob = document.getElementById('generative-blob');
+        const display = document.getElementById('val-display');
+
+        slider.addEventListener('input', (e) => {
+            const val = e.target.value;
+            display.innerText = val + "%";
+
+            // ২০২৬ টেকনিক: ডাটার ভ্যালু অনুযায়ী বর্ডার-রেডিয়াসের জেনারেটিভ পরিবর্তন
+            // এটি লিকুইড মরফিং ইফেক্ট তৈরি করে
+            const r1 = 30 + (val * 0.7);
+            const r2 = 100 - (val * 0.5);
+            const r3 = 50 + (val * 0.2);
+            const r4 = 80 - (val * 0.3);
+
+            blob.style.borderRadius = `${r1}% ${100-r1}% ${r2}% ${100-r2}% / ${r3}% ${r4}% ${100-r4}% ${100-r3}%`;
+            
+            // কালার পরিবর্তন (Adaptive Heatmap)
+            const hue = 180 + (val * 1.2);
+            blob.style.background = `linear-gradient(45deg, hsl(${hue}, 100%, 50%), #7000ff)`;
+            document.documentElement.style.setProperty('--primary', `hsl(${hue}, 100%, 50%)`);
+        });
+
+        // ইনিশিয়াল কল
+        slider.dispatchEvent(new Event('input'));
+    </script>
+</body>
+</html>
+
